@@ -4,7 +4,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import "./Shuffle.css";
 import { JSX } from "react/jsx-runtime";
-import { JSX } from "react/jsx-runtime";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -32,8 +31,7 @@ class SimpleSplitText {
     const walker = document.createTreeWalker(
       element,
       NodeFilter.SHOW_TEXT,
-      null,
-      false
+      null
     );
 
     const textNodes: Text[] = [];

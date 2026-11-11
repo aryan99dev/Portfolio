@@ -80,8 +80,9 @@ const TextDistortion: React.FC<TextDistortionProps> = ({
 function extractTextFromChildren(children: React.ReactNode): string {
   if (typeof children === "string") return children;
   if (React.isValidElement(children)) {
-    if (children.props.children) {
-      return extractTextFromChildren(children.props.children);
+    const childProps = children.props as { children?: React.ReactNode };
+    if (childProps.children) {
+      return extractTextFromChildren(childProps.children);
     }
   }
   if (Array.isArray(children)) {
@@ -104,7 +105,7 @@ function TextDistortionMesh({
   fontFamily: string;
 }) {
   const meshRefs = useRef<(THREE.Mesh | null)[]>([]);
-  const [meshes, setMeshes] = useState<JSX.Element[]>([]);
+  const [meshes, setMeshes] = useState<React.ReactElement[]>([]);
   const mouse = useMouse();
   const [prevMouse, setPrevMouse] = useState({ x: 0, y: 0 });
   const [currentWave, setCurrentWave] = useState(0);
@@ -165,7 +166,6 @@ function TextDistortionMesh({
   });
 
   const fboBase = useFBO(width, height);
-  const fboTexture = useFBO(width, height);
 
   useEffect(() => {
     const generatedMeshes = Array.from({ length: max }).map((_, i) => (

@@ -48,6 +48,54 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
       ".target-cursor-corner",
     );
 
+    const parseRgb = (color: string) => {
+      const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!match) return null;
+      return {
+        r: parseInt(match[1], 10),
+        g: parseInt(match[2], 10),
+        b: parseInt(match[3], 10),
+      };
+    };
+
+    const isLightColor = (color: string) => {
+      const rgb = parseRgb(color);
+      if (!rgb) return false;
+      const luminance =
+        (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+      return luminance > 0.55;
+    };
+
+    const getEffectiveBg = (x: number, y: number) => {
+      const el = document.elementFromPoint(x, y);
+      if (!el) return "rgb(0, 0, 0)";
+      let current: Element | null = el;
+      while (current && current !== document.documentElement) {
+        const bg = getComputedStyle(current).backgroundColor;
+        if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
+          return bg;
+        }
+        current = current.parentElement;
+      }
+      return "rgb(0, 0, 0)";
+    };
+
+    const updateCursorColor = (x: number, y: number) => {
+      const navbarRoot = document.getElementById("navbar-root");
+      if (navbarRoot) navbarRoot.style.pointerEvents = "none";
+
+      const bg = getEffectiveBg(x, y);
+
+      if (navbarRoot) navbarRoot.style.pointerEvents = "";
+      const color = isLightColor(bg) ? "#000000" : "#ffffff";
+      if (dotRef.current) dotRef.current.style.backgroundColor = color;
+      if (cornersRef.current) {
+        Array.from(cornersRef.current).forEach((corner) => {
+          corner.style.borderColor = color;
+        });
+      }
+    };
+
     let activeTarget: Element | null = null;
     let currentTargetMove: ((ev: Event) => void) | null = null;
     let currentLeaveHandler: (() => void) | null = null;
@@ -72,6 +120,8 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
       y: window.innerHeight / 2,
     });
 
+    updateCursorColor(window.innerWidth / 2, window.innerHeight / 2);
+
     const createSpinTimeline = () => {
       if (spinTl.current) {
         spinTl.current.kill();
@@ -87,26 +137,33 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
 
     createSpinTimeline();
 
-    const moveHandler = (e: MouseEvent) => moveCursor(e.clientX, e.clientY);
+    const moveHandler = (e: MouseEvent) => {
+      moveCursor(e.clientX, e.clientY);
+      updateCursorColor(e.clientX, e.clientY);
+    };
     window.addEventListener("mousemove", moveHandler);
 
     const scrollHandler = () => {
-      if (!activeTarget || !cursorRef.current) return;
+      if (!cursorRef.current) return;
 
       const mouseX = gsap.getProperty(cursorRef.current, "x") as number;
       const mouseY = gsap.getProperty(cursorRef.current, "y") as number;
 
-      const elementUnderMouse = document.elementFromPoint(mouseX, mouseY);
-      const isStillOverTarget =
-        elementUnderMouse &&
-        (elementUnderMouse === activeTarget ||
-          elementUnderMouse.closest(targetSelector) === activeTarget);
+      if (activeTarget) {
+        const elementUnderMouse = document.elementFromPoint(mouseX, mouseY);
+        const isStillOverTarget =
+          elementUnderMouse &&
+          (elementUnderMouse === activeTarget ||
+            elementUnderMouse.closest(targetSelector) === activeTarget);
 
-      if (!isStillOverTarget) {
-        if (currentLeaveHandler) {
-          currentLeaveHandler();
+        if (!isStillOverTarget) {
+          if (currentLeaveHandler) {
+            currentLeaveHandler();
+          }
         }
       }
+
+      updateCursorColor(mouseX, mouseY);
     };
 
     window.addEventListener("scroll", scrollHandler, { passive: true });
@@ -177,19 +234,19 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
 
         const { borderWidth, cornerSize, parallaxStrength } = constants;
 
-        let tlOffset = {
+        const tlOffset = {
           x: rect.left - cursorCenterX - borderWidth,
           y: rect.top - cursorCenterY - borderWidth,
         };
-        let trOffset = {
+        const trOffset = {
           x: rect.right - cursorCenterX + borderWidth - cornerSize,
           y: rect.top - cursorCenterY - borderWidth,
         };
-        let brOffset = {
+        const brOffset = {
           x: rect.right - cursorCenterX + borderWidth - cornerSize,
           y: rect.bottom - cursorCenterY + borderWidth - cornerSize,
         };
-        let blOffset = {
+        const blOffset = {
           x: rect.left - cursorCenterX - borderWidth,
           y: rect.bottom - cursorCenterY + borderWidth - cornerSize,
         };
@@ -349,7 +406,7 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
   return (
     <div
       ref={cursorRef}
-      className="fixed top-0 left-0 w-0 h-0 pointer-events-none z-[9999] mix-blend-difference transform -translate-x-1/2 -translate-y-1/2"
+      className="fixed top-0 left-0 w-0 h-0 pointer-events-none z-[9999] transform -translate-x-1/2 -translate-y-1/2"
       style={{ willChange: "transform" }}
     >
       <div

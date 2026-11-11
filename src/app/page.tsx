@@ -1,11 +1,11 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { AnimatePresence } from "framer-motion";
 import Hero from "./Hero/page";
 import About from "./About/page";
 import { LoadingScreen } from "@/components/LoadingScreen/LoadingScreen";
 
-const page = () => {
+const Page = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -45,4 +45,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default Page;

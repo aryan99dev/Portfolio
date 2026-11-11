@@ -1,7 +1,7 @@
 "use client"
 
-import React, { JSX, useEffect, useRef, useState } from "react"
-import { OrthographicCamera, useFBO, useTexture } from "@react-three/drei"
+import React, { useEffect, useRef, useState } from "react"
+import { OrthographicCamera, useFBO } from "@react-three/drei"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import * as THREE from "three"
 
@@ -39,12 +39,12 @@ export default function Scene() {
 function Model() {
   const { viewport } = useThree()
   const meshRefs = useRef<(THREE.Mesh | null)[]>([])
-  const [meshes, setMeshes] = useState<JSX.Element[]>([])
+  const [meshes, setMeshes] = useState<React.ReactElement[]>([])
   const mouse = useMouse()
   const device = useDimension()
   const [prevMouse, setPrevMouse] = useState({ x: 0, y: 0 })
   const [currentWave, setCurrentWave] = useState(0)
-  const { gl, camera } = useThree()
+  const { camera } = useThree()
   
   // Create procedural brush texture
   const brushTexture = React.useMemo(() => {
@@ -272,7 +272,7 @@ function Model() {
 function useMouse() {
   const [mouse, setMouse] = React.useState({ x: 0, y: 0, pixelRatio: 0 })
 
-  const mouseMove = (e: { clientX: any; clientY: any }) => {
+  const mouseMove = (e: MouseEvent) => {
     const { clientX, clientY } = e
     setMouse({
       x: clientX,

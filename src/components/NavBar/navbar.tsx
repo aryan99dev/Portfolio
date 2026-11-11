@@ -1,14 +1,7 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { FlipLink } from "../FlipLink/FlipLink";
 import BubbleMenu from "../ui/BubbleMenu/BubbleMenu";
-
-// Configuration: specify which sections should have dark text
-const DARK_TEXT_SECTIONS = [
-  "about", // Add section IDs here where you want dark text
-  // 'work',    // Uncomment to make work section use dark text
-  // 'contact', // Uncomment to make contact section use dark text
-];
 
 const items = [
   {
@@ -42,45 +35,84 @@ const items = [
 ];
 
 const Navbar = () => {
-  const [, setCurrentSection] = useState("");
   const [useDarkText, setUseDarkText] = useState(false);
+  const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const checkCurrentSection = () => {
-      const sections = document.querySelectorAll("section[id]");
-      const scrollPosition = window.scrollY + 100; // Offset for navbar height
+    const parseRgb = (color: string) => {
+      const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!match) return null;
+      return {
+        r: parseInt(match[1], 10),
+        g: parseInt(match[2], 10),
+        b: parseInt(match[3], 10),
+      };
+    };
 
-      let activeSection = "";
+    const isLight = (color: string) => {
+      const rgb = parseRgb(color);
+      if (!rgb) return false;
+      // Perceived luminance (sRGB)
+      const luminance =
+        (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+      return luminance > 0.55;
+    };
 
-      sections.forEach((section) => {
-        const htmlSection = section as HTMLElement;
-        const sectionTop = htmlSection.offsetTop;
-        const sectionHeight = htmlSection.offsetHeight;
-
-        if (
-          scrollPosition >= sectionTop &&
-          scrollPosition < sectionTop + sectionHeight
-        ) {
-          activeSection = section.id;
+    const getEffectiveBg = (x: number, y: number) => {
+      const el = document.elementFromPoint(x, y);
+      if (!el) return "rgb(0, 0, 0)";
+      let current: Element | null = el;
+      while (current && current !== document.documentElement) {
+        const bg = getComputedStyle(current).backgroundColor;
+        if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
+          return bg;
         }
-      });
-
-      setCurrentSection(activeSection);
-      setUseDarkText(DARK_TEXT_SECTIONS.includes(activeSection));
+        current = current.parentElement;
+      }
+      return "rgb(0, 0, 0)";
     };
 
-    // Initial check
-    checkCurrentSection();
+    const checkBackground = () => {
+      if (navRef.current) navRef.current.style.pointerEvents = "none";
 
-    // Listen to scroll events
+      const y = 40;
+      const xs = [
+        Math.round(window.innerWidth * 0.25),
+        Math.round(window.innerWidth * 0.5),
+        Math.round(window.innerWidth * 0.75),
+        window.innerWidth - 40,
+      ];
+
+      let overLight = false;
+      for (const x of xs) {
+        if (isLight(getEffectiveBg(x, y))) {
+          overLight = true;
+          break;
+        }
+      }
+
+      if (navRef.current) navRef.current.style.pointerEvents = "";
+      setUseDarkText(overLight);
+    };
+
+    checkBackground();
+
+    let rafId = 0;
     const handleScroll = () => {
-      requestAnimationFrame(checkCurrentSection);
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        checkBackground();
+      });
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", checkBackground);
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", checkBackground);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -89,7 +121,7 @@ const Navbar = () => {
     : "text-white/50 text-[18px] font-[400] tracking-[15] transition-colors duration-300 cursor-target";
 
   return (
-    <>
+    <div ref={navRef} id="navbar-root">
       {/* Desktop Navigation */}
       <div className="p-5 fixed top-0 right-0 z-10 hidden md:block">
         <nav>
@@ -111,9 +143,7 @@ const Navbar = () => {
       </div>
 
       {/* Mobile Navigation */}
-      <div className="md:hidden">
-        <BubbleMenu
-          // logo={<span style={{ fontWeight: 700 }}></span>}
+      <div className="md:hidden">        <BubbleMenu
           items={items}
           menuAriaLabel="Toggle navigation"
           menuBg="#bcbcbc"
@@ -124,7 +154,7 @@ const Navbar = () => {
           staggerDelay={0.12}
         />
       </div>
-    </>
+    </div>
   );
 };
 

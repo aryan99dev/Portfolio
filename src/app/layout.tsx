@@ -1,6 +1,6 @@
 
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Amarante, Jost, Potta_One } from "next/font/google";
+import { Geist, Geist_Mono, Amarante, Jost } from "next/font/google";
 import { Syne_Mono } from "next/font/google";
 import "./globals.css";
 import Grain from "@/components/Background/Grain";
@@ -30,12 +30,6 @@ const jost = Jost({
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
 });
 
-const pottaOne = Potta_One({
-  variable: "--font-potta",
-  subsets: ["latin"],
-  weight: "400",
-});
-
 const syneMono = Syne_Mono({
   variable: "--font-syne",
   subsets: ["latin"],
@@ -54,9 +48,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${amarante.variable} ${jost.variable} ${pottaOne.variable} ${syneMono.variable} antialiased bg-gradient-to-t from-[#242424] to-[#020202]`}
+        className={`${geistSans.variable} ${geistMono.variable} ${amarante.variable} ${jost.variable} ${syneMono.variable} antialiased bg-gradient-to-t from-[#242424] to-[#020202]`}
       >
         <SmoothScrollProvider>
           <Navbar />
@@ -64,9 +58,9 @@ export default function RootLayout({
           {children}
           <Grain />
           <ProgressiveBlur
-        className='pointer-events-none fixed bottom-0 left-0 h-[30%] w-full'
-        blurIntensity={5}
-        />
+            className='pointer-events-none fixed bottom-0 left-0 h-[30%] w-full'
+            blurIntensity={5}
+          />
         </SmoothScrollProvider>
       </body>
     </html>

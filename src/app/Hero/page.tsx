@@ -1,7 +1,9 @@
 "use client";
 import TargetCursor from "@/components/ui/TargetCursor/TargetCursor";
 import Shuffle from "@/components/ui/Shuffle";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 
 const Hero = () => {
   const [isClicked, setIsClicked] = useState(false);
@@ -24,6 +26,24 @@ const Hero = () => {
     setTimeout(() => setIsClicked(false), 50);
   };
 
+  useGSAP(()=>{
+
+    const heroTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: ".hero",
+        start: "1% top",
+        scrub: true,
+        end: "bottom top",
+      }
+    })
+    heroTl.to(".hero", {
+           rotate: 7,
+            scale: 0.9,
+            yPercent: 30,
+            ease: "power1.inOut" 
+    })
+  });
+
   return (
     <section
       id="hero"
@@ -34,7 +54,7 @@ const Hero = () => {
       <div className="hidden md:flex relative z-10">
         <TargetCursor spinDuration={2} hideDefaultCursor={isMediumScreen} />
       </div>
-      <div className="hero-content absolute text-center top-45  text-[8em] lg:text-[15em] ">
+      <div className="hero-content absolute text-center top-45  text-[8em] lg:text-[10em] md:text-[10em]">
         <Shuffle
           shuffleDirection="right"
           duration={0.35}
@@ -72,13 +92,6 @@ const Hero = () => {
             </span>
           </span>
         </Shuffle>
-        {/* <p
-          className="text-[#bcbcbc] lg:whitespace-nowrap"
-          style={{ fontFamily: "var(--font-syne), monospace" }}
-        >
-          A<span className="text-transparent text-stroke">rY</span>aN sHa
-          <span className="text-transparent text-stroke">RmA</span>
-        </p> */}
         <p className="text-white text-[10px] lg:text-xl scale-90 tracking-[15px] lg:tracking-[50px]  cursor-target hover:bg-[#bcbcbc] hover:text-[#1b1b1b] transition-all duration-300 ease-in-out px-2 py-1">
           FULL STACK DEVELOPER
         </p>
