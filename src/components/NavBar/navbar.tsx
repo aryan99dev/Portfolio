@@ -101,7 +101,7 @@ const Navbar = () => {
               About
             </FlipLink>
             <FlipLink href="#" className={linkClassName}>
-              Work
+              Projects
             </FlipLink>
             <FlipLink href="#" className={linkClassName}>
               Contact

@@ -4,8 +4,8 @@ import { RefObject } from 'react';
 export const useScrollAnimation = (ref: RefObject<HTMLElement | null>) => {
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start end", "end start"]
   });
+  
 
   // Scale animation
   const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.5, 1.2, 1]);
@@ -26,6 +26,8 @@ export const useScrollAnimation = (ref: RefObject<HTMLElement | null>) => {
   
   // Letter spacing animation
   const letterSpacing = useTransform(scrollYProgress, [0, 0.5, 1], ["2.5m", "4em", "5em"]);
+
+  //
 
   return { 
     scale, 

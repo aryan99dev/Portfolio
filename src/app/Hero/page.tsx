@@ -1,6 +1,6 @@
 "use client";
-import CurvedLoop from "@/components/CurvedLoop";
 import TargetCursor from "@/components/ui/TargetCursor/TargetCursor";
+import Shuffle from "@/components/ui/Shuffle";
 import React, { useState, useEffect } from "react";
 
 const Hero = () => {
@@ -31,19 +31,55 @@ const Hero = () => {
     >
       {/* Image Ripple Background */}
       <div className="absolute inset-0 z-0"></div>
-
       <div className="hidden md:flex relative z-10">
         <TargetCursor spinDuration={2} hideDefaultCursor={isMediumScreen} />
       </div>
-      <div className="hero-content absolute text-center top-45  text-[8em] lg:text-[15em] z-10">
-        <p
+      <div className="hero-content absolute text-center top-45  text-[8em] lg:text-[15em] ">
+        <Shuffle
+          shuffleDirection="right"
+          duration={0.35}
+          animationMode="evenodd"
+          shuffleTimes={1}
+          ease="power4.out"
+          stagger={0.02}
+          threshold={0.5}
+          triggerOnce={false}
+          triggerOnHover={true}
+          style={{ fontFamily: "var(--font-syne), monospace" }}
+          className="text-[#bcbcbc] tracking-wider "
+          respectReducedMotion={true}
+          onShuffleComplete={undefined}
+          colorFrom={undefined}
+          colorTo={undefined}
+        >
+          <span className=" inline-block">
+            <span className="hover:text-transparent text-stroke scale-100  hover:scale-[120%] hover:rotate-[-5deg] cursor-target duration-150 ease-in-out inline-block transition-transform">
+              A
+            </span>
+            <span className="text-transparent hover:text-[#bcbcbc] scale-100 hover:scale-[120%] hover:rotate-[5deg]  inline-block text-stroke cursor-target duration-150 ease-in-out">
+              rY
+            </span>
+            <span className="hover:text-transparent text-stroke scale-100 hover:scale-[80%] inline-block cursor-target duration-150 ease-in-out">
+              aN
+            </span>
+          </span>
+          <span className="scale-100 md:scale-100 lg:scale-75 xl:scale-100 block md:inline-block md:whitespace-nowrap">
+            <span className="hover:text-transparent text-stroke scale-100 hover:scale-[80%] inline-block cursor-target duration-150 ease-in-out">
+              sHa
+            </span>
+            <span className="text-transparent hover:text-[#bcbcbc] text-stroke scale-100 hover:scale-[120%] hover:rotate-[-5deg] inline-block cursor-target duration-150 ease-in-out md:ml-8">
+              RmA
+            </span>
+          </span>
+        </Shuffle>
+        {/* <p
           className="text-[#bcbcbc] lg:whitespace-nowrap"
           style={{ fontFamily: "var(--font-syne), monospace" }}
         >
           A<span className="text-transparent text-stroke">rY</span>aN sHa
           <span className="text-transparent text-stroke">RmA</span>
-        </p>
-        <p className="text-white text-[10px] lg:text-xl tracking-[15px] lg:tracking-[50px]">
+        </p> */}
+        <p className="text-white text-[10px] lg:text-xl scale-90 tracking-[15px] lg:tracking-[50px]  cursor-target hover:bg-[#bcbcbc] hover:text-[#1b1b1b] transition-all duration-300 ease-in-out px-2 py-1">
           FULL STACK DEVELOPER
         </p>
       </div>
@@ -62,7 +98,7 @@ const Hero = () => {
         ABOUT ME
       </a>
       <p className="absolute bottom-5 left-1/2 transform -translate-x-1/2 text-[#6e6e6e] text-sm tracking-[1em] ">
-        SCROLL TO EXPLORE MORE . . 
+        STRIVE FOR PROGRESS , NOT PERFECTION.
       </p>
     </section>
   );
