@@ -28,7 +28,6 @@ const About = () => {
             start: "-=400",
             end: "top top",
             scrub: true,
-            markers: true,
             onUpdate: (self) => {
               techTextRef.current?.setProgress(self.progress);
             },
