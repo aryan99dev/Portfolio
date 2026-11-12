@@ -7,6 +7,8 @@ import Grain from "@/components/Background/Grain";
 import Navbar from "@/components/NavBar/navbar";
 import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import { ProgressiveBlur } from "@/components/motion-primitives/progressive-blur";
+import FpsMeter from "@/components/FpsMeter";
+import "@/lib/gsap";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -61,6 +63,7 @@ export default function RootLayout({
             className='pointer-events-none fixed bottom-0 left-0 h-[30%] w-full'
             blurIntensity={5}
           />
+          <FpsMeter />
         </SmoothScrollProvider>
       </body>
     </html>

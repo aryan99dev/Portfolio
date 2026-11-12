@@ -110,7 +110,7 @@ const Hero = () => {
       >
         ABOUT ME
       </a>
-      <p className="absolute bottom-5 left-1/2 transform -translate-x-1/2 text-[#6e6e6e] text-sm tracking-[1em] ">
+      <p className="absolute text-center bottom-5 left-1/2 transform -translate-x-1/2 text-[#6e6e6e] text-sm tracking-[1em] ">
         STRIVE FOR PROGRESS , NOT PERFECTION.
       </p>
     </section>

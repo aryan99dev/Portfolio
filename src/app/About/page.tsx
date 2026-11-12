@@ -5,8 +5,9 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { CustomEase } from "gsap/all";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(useGSAP, ScrollTrigger, CustomEase);
 
 const About = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -22,7 +23,7 @@ const About = () => {
         { progress: 0 },
         {
           progress: 1,
-          ease: "power2.in",
+          ease: "0.01, 0.02, 0.00, 1.00",
           scrollTrigger: {
             trigger: sectionRef.current,
             start: "-=400",
@@ -50,9 +51,9 @@ const About = () => {
       pinTl.to(".about-text", {
         scale: 0.5,
         x: "-35vw",
-        y: "-32vh",
+        y: "-42vh",
         transformOrigin: "center center",
-        ease: "power2.out",
+        ease: "0.19, 0.04, 0.01, 1.00",
         duration: 1,
       });
 
