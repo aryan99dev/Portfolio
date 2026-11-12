@@ -1,7 +1,6 @@
 "use client";
 import { cn } from "@/lib/utils";
-import { HTMLMotionProps, motion, useAnimation } from "motion/react";
-import { useEffect, useRef } from "react";
+import { HTMLAttributes, useEffect, useRef } from "react";
 
 export const GRADIENT_ANGLES = {
   top: 0,
@@ -10,60 +9,101 @@ export const GRADIENT_ANGLES = {
   left: 270,
 };
 
+// How long the blur stays at full strength once scrolling stops.
+const DEFAULT_FADE_DELAY = 3000;
+// How long the blur takes to fade out.
+const DEFAULT_FADE_DURATION = 700;
+// How long the blur takes to fade in when scrolling starts.
+const SHOW_DURATION = 700;
+
 export type ProgressiveBlurProps = {
   direction?: keyof typeof GRADIENT_ANGLES;
   blurLayers?: number;
   className?: string;
   blurIntensity?: number;
-} & HTMLMotionProps<"div">;
+  /** Milliseconds to keep the blur visible after scrolling stops. */
+  fadeDelay?: number;
+  /** Milliseconds the blur takes to fade out. */
+  fadeDuration?: number;
+} & Omit<HTMLAttributes<HTMLDivElement>, "children">;
 
 export function ProgressiveBlur({
   direction = "bottom",
   blurLayers = 3,
   className,
-  blurIntensity = 0.2,
+  // Accepted for API compatibility; the layers have never been scaled by it,
+  // so applying it now would change the rendered blur.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  blurIntensity: _blurIntensity = 0.2,
+  fadeDelay = DEFAULT_FADE_DELAY,
+  fadeDuration = DEFAULT_FADE_DURATION,
   ...props
 }: ProgressiveBlurProps) {
   const layers = Math.max(blurLayers, 2);
-  const segmentSize = 1 / (blurLayers + 1);
-  const controls = useAnimation();
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const segmentSize = 1 / (layers + 1);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const visibleRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const frameRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      // Show blur effect immediately on scroll with full opacity
-      controls.start({
-        opacity: 1,
-        transition: { duration: 0.1 },
-      });
+    const el = containerRef.current;
+    if (!el) return;
 
-      // Clear existing timeout
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
+    // Toggle opacity through CSS transitions instead of starting a new
+    // animation on every scroll event. `visibility: hidden` stops the
+    // backdrop-filter layers from painting once they are fully faded out.
+    const show = () => {
+      if (!visibleRef.current) {
+        visibleRef.current = true;
+        el.style.transition = `opacity ${SHOW_DURATION}ms linear, visibility 0s`;
+        el.style.opacity = "1";
+        el.style.visibility = "visible";
       }
 
-      // Set new timeout to fade out after 1 second
-      timeoutRef.current = setTimeout(() => {
-        controls.start({
-          opacity: 0,
-          transition: { duration: 1 },
-        });
-      }, 200);
+      if (timerRef.current !== null) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(hide, fadeDelay);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    const hide = () => {
+      timerRef.current = null;
+      if (!visibleRef.current) return;
+      visibleRef.current = false;
+      el.style.transition = `opacity ${fadeDuration}ms linear, visibility 0s linear ${fadeDuration}ms`;
+      el.style.opacity = "0";
+      el.style.visibility = "hidden";
+    };
+
+    // Coalesce scroll events into at most one style write per frame.
+    const handleScroll = () => {
+      if (frameRef.current !== null) return;
+      frameRef.current = requestAnimationFrame(() => {
+        frameRef.current = null;
+        show();
+      });
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+      if (timerRef.current !== null) clearTimeout(timerRef.current);
     };
-  }, [controls, blurIntensity]);
+  }, [fadeDelay, fadeDuration]);
 
   return (
-    <div className={cn("relative", className)}>
+    <div
+      ref={containerRef}
+      {...props}
+      className={cn("relative", className)}
+      style={{ opacity: 0, visibility: "hidden", ...props.style }}
+    >
       {Array.from({ length: layers }).map((_, index) => {
+        // The first layer has blur(0) / hue-rotate(0) / saturate(1): it renders
+        // nothing but would still force a full-size backdrop-filter pass.
+        if (index === 0) return null;
+
         const angle = GRADIENT_ANGLES[direction];
         const gradientStops = [
           index * segmentSize,
@@ -82,9 +122,9 @@ export function ProgressiveBlur({
         )})`;
 
         return (
-          <motion.div
+          <div
             key={index}
-            className="pointer-events-none absolute inset-0 rounded-[inherit]"
+            className='pointer-events-none absolute inset-0 rounded-[inherit]'
             style={{
               maskImage: gradient,
               WebkitMaskImage: gradient,
@@ -94,11 +134,6 @@ export function ProgressiveBlur({
                 index * 8
               }deg) saturate(1)`,
             }}
-            animate={controls}
-            initial={{
-              opacity: 0,
-            }}
-            {...props}
           />
         );
       })}

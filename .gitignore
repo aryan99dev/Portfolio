@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/.agents
 /.pnp
 /.freebuff
 /.vscode
@@ -41,3 +42,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+#files
+CLAUDE.md
