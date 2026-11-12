@@ -1,20 +1,88 @@
 "use client";
 
+import TechText, { TechTextRef } from "@/components/ui/TechText/TechText";
 import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const About = () => {
   const sectionRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const techTextRef = useRef<TechTextRef>(null);
+
+  useGSAP(
+    () => {
+      // 1. Initial character reveal animation (completes as section reaches "top top")
+      const proxy = { progress: 0 };
+      gsap.fromTo(
+        proxy,
+        { progress: 0 },
+        {
+          progress: 1,
+          ease: "power2.in",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "-=400",
+            end: "top top",
+            scrub: true,
+            markers: true,
+            onUpdate: (self) => {
+              techTextRef.current?.setProgress(self.progress);
+            },
+          },
+        }
+      );
+
+      // 2. Pin container and animate text to top-left scaled down by 50%
+      const pinTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          pin: containerRef.current,
+          scrub: true,
+        },
+      });
+
+      // Scales down by 50% and translates to top-left corner
+      pinTl.to(".about-text", {
+        scale: 0.5,
+        x: "-35vw",
+        y: "-32vh",
+        transformOrigin: "center center",
+        ease: "power2.out",
+        duration: 1,
+      });
+
+      // Keeps it stuck and visible at top-left for the remainder of the section
+      pinTl.to({}, { duration: 3 });
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section
       ref={sectionRef}
       id="about"
-      className="bg-[#bcbcbc] min-h-screen relative"
+      className="bg-[#bcbcbc] h-[800vh] min-h-screen relative"
     >
-      <div className="flex h-[210vh] items-center justify-center gap-[2vw] overflow-hidden bg-[#f5f4f3] p-[2vw]">
-        <p>ABOUT</p>
+      <div
+        ref={containerRef}
+        className="flex h-screen w-full items-center justify-center gap-[2vw] overflow-hidden bg-[#f5f4f3] p-[2vw]"
+      >
+        <TechText
+          ref={techTextRef}
+          progress={0}
+          className="about-text"
+          text="About-Me"
+          color="rgb(26, 26, 26)"
+        />
       </div>
     </section>
   );
 };
+
 export default About;
