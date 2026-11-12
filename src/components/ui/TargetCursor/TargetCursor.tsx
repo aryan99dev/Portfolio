@@ -77,7 +77,7 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
         }
         current = current.parentElement;
       }
-      return "rgb(0, 0, 0)";
+      return "rgba(0, 0, ,0 , 0)";
     };
 
     const updateCursorColor = (x: number, y: number) => {

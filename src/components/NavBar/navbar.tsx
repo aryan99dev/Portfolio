@@ -60,7 +60,7 @@ const Navbar = () => {
 
     const getEffectiveBg = (x: number, y: number) => {
       const el = document.elementFromPoint(x, y);
-      if (!el) return "rgb(0, 0, 0)";
+      if (!el) return "rgba(0, 0, 0, 0)";
       let current: Element | null = el;
       while (current && current !== document.documentElement) {
         const bg = getComputedStyle(current).backgroundColor;

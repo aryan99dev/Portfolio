@@ -22,6 +22,13 @@
       "computedHash": "d5619310b76bd204efd2f8b3832f72b5a2899712be0ab94d1b4b671271419c54",
       "installMode": "copy"
     },
+    "codebase-memory": {
+      "source": "lev-os/agents",
+      "sourceType": "github",
+      "skillPath": "skills/codebase-memory/SKILL.md",
+      "computedHash": "a8a87984079557490651ffcaddec1a63f522dcd434557e0dbb331beabcdfd296",
+      "installMode": "copy"
+    },
     "context-compression": {
       "source": "muratcankoylan/Agent-Skills-for-Context-Engineering",
       "sourceType": "github",
@@ -62,6 +69,13 @@
       "sourceType": "github",
       "skillPath": "skills/requesting-code-review/SKILL.md",
       "computedHash": "32bcc25e8c3315d0150f646ee0067c9d4bfbc7719c34012db9c202e17cce8a14",
+      "installMode": "copy"
+    },
+    "review-diff": {
+      "source": "nesnilnehc/ai-cortex",
+      "sourceType": "github",
+      "skillPath": "skills/review-diff/SKILL.md",
+      "computedHash": "624241a82fba2e99ead1c8dce242e11b4e37a3170abcdf94a4e9941e7c51505f",
       "installMode": "copy"
     },
     "slides": {
