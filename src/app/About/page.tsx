@@ -69,14 +69,15 @@ const About = () => {
       id="about"
       className="bg-[#bcbcbc] h-[800vh] min-h-screen relative"
     >
+      
       <div
         ref={containerRef}
-        className="flex h-screen w-full items-center justify-center gap-[2vw] overflow-hidden bg-[#f5f4f3] p-[2vw]"
+        className="relative flex h-screen w-full items-center justify-center gap-[2vw] overflow-hidden bg-[#f5f4f3] p-[2vw]"
       >
         <TechText
           ref={techTextRef}
           progress={0}
-          className="about-text"
+          className="about-text relative z-20"
           text="About-Me"
           color="rgb(26, 26, 26)"
         />

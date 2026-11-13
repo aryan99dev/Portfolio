@@ -1,9 +1,8 @@
 "use client";
 import TargetCursor from "@/components/ui/TargetCursor/TargetCursor";
 import Shuffle from "@/components/ui/Shuffle";
-import { useState, useEffect } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
+import { useState, useEffect, useRef } from "react";
+import { gsap, CustomEase, useGSAP } from "@/lib/gsap";
 
 const Hero = () => {
   const [isClicked, setIsClicked] = useState(false);
@@ -26,28 +25,47 @@ const Hero = () => {
     setTimeout(() => setIsClicked(false), 50);
   };
 
-  useGSAP(()=>{
+  const heroRef = useRef<HTMLElement>(null);
 
-    const heroTl = gsap.timeline({
-      scrollTrigger: {
-        trigger: ".hero",
-        start: "1% top",
-        scrub: true,
-        end: "bottom top",
-      }
-    })
-    heroTl.to(".hero", {
-           rotate: 7,
-            scale: 0.9,
-            yPercent: 30,
-            ease: "power1.inOut" 
-    })
-  });
+  useGSAP(
+    () => {
+      if (!heroRef.current) return;
+
+      try {
+        CustomEase.create("heroScaleEase", "0.85, 0.02, 1.00, 1.18");
+      } catch {}
+
+      const heroTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+
+      heroTl.to(".Hero-title", {
+        y: "-100vh",
+        ease: "heroScaleEase",
+      }).to(".hero-description",{
+           y: "-100vh",
+           ease: "heroScaleEase",
+      }, "<0.05").to(".about-button",{
+           y: "-100vh",
+           ease: "heroScaleEase",
+      }, "<0.05").to(".hero-quote",{
+           y: "-100vh",
+           ease: "heroScaleEase",
+      }, "<0.05")
+    },
+    { scope: heroRef }
+  );
 
   return (
     <section
       id="hero"
-      className=" hero-section min-h-screen flex items-center justify-center relative overflow-hidden"
+      ref={heroRef}
+      className="hero hero-section min-h-screen flex items-center justify-center relative overflow-hidden"
     >
       {/* Image Ripple Background */}
       <div className="absolute inset-0 z-0"></div>
@@ -66,13 +84,13 @@ const Hero = () => {
           triggerOnce={false}
           triggerOnHover={true}
           style={{ fontFamily: "var(--font-syne), monospace" }}
-          className="text-[#bcbcbc] tracking-wider "
+          className="Hero-title text-[#bcbcbc] tracking-wider inline-block"
           respectReducedMotion={true}
           onShuffleComplete={undefined}
           colorFrom={undefined}
           colorTo={undefined}
         >
-          <span className=" inline-block">
+          <span id="Hero-title" className="inline-block">
             <span className="hover:text-transparent text-stroke scale-100  hover:scale-[120%] hover:rotate-[-5deg] cursor-target duration-150 ease-in-out inline-block transition-transform">
               A
             </span>
@@ -92,27 +110,33 @@ const Hero = () => {
             </span>
           </span>
         </Shuffle>
-        <p className="text-white text-[10px] lg:text-xl scale-90 tracking-[15px] lg:tracking-[50px]  cursor-target hover:bg-[#bcbcbc] hover:text-[#1b1b1b] transition-all duration-300 ease-in-out px-2 py-1">
+        <div className="hero-description">
+        <p className=" text-white text-[10px] lg:text-xl scale-90 tracking-[15px] lg:tracking-[50px]  cursor-target hover:bg-[#bcbcbc] hover:text-[#1b1b1b] transition-all duration-300 ease-in-out px-2 py-1">
           FULL STACK DEVELOPER
         </p>
+        </div>
       </div>
-      <a
-        href="#about"
-        onClick={handleClick}
-        className={`absolute bottom-25 px-5 py-3 rounded-2xl tracking-widest text-xl font-medium z-10
-          transition-all duration-300 hover:border-transparent border-3 border-dashed  border-[#bcbcbc] outline-3 hover:outline-[#bcbcbc] outline-transparent 
-          text-white hover:text-black  hover:scale-105
-          ${
-            isClicked
-              ? "bg-transparent hover:bg-[#8a8a8a] duration-300 outline-offset-[0px] scale-90"
-              : "bg-transparent hover:bg-[#bcbcbc]  duration-300 outline-offset-[0px] hover:outline-offset-[5px] scale-100"
-          } cursor-target`}
-      >
-        ABOUT ME
-      </a>
-      <p className="absolute text-center bottom-5 left-1/2 transform -translate-x-1/2 text-[#6e6e6e] text-sm tracking-[1em] ">
+      <div className="about-button absolute bottom-25 inset-x-0 mx-auto w-fit z-10">
+        <a
+          href="#about"
+          onClick={handleClick}
+          className={`block px-5 py-3 rounded-2xl tracking-widest text-xl font-medium
+            transition-all duration-300 hover:border-transparent border-3 border-dashed border-[#bcbcbc] outline-3 hover:outline-[#bcbcbc] outline-transparent 
+            text-white hover:text-black hover:scale-105
+            ${
+              isClicked
+                ? "bg-transparent hover:bg-[#8a8a8a] duration-300 outline-offset-[0px] scale-90"
+                : "bg-transparent hover:bg-[#bcbcbc] duration-300 outline-offset-[0px] hover:outline-offset-[5px] scale-100"
+            } cursor-target`}
+        >
+          ABOUT ME
+        </a>
+      </div>
+      <div className="hero-quote absolute bottom-20 inset-x-0  z-10">
+      <p className="absolute text-center  left-1/2 transform -translate-x-1/2 text-[#6e6e6e] text-sm tracking-[1em] ">
         STRIVE FOR PROGRESS , NOT PERFECTION.
       </p>
+      </div>
     </section>
   );
 };

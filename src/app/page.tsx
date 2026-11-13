@@ -1,9 +1,14 @@
 "use client";
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence } from "framer-motion";
 import Hero from "./Hero/page";
 import About from "./About/page";
 import { LoadingScreen } from "@/components/LoadingScreen/LoadingScreen";
+
+const Bracket3D = dynamic(() => import("@/components/Bracket 3d/Bracket3D"), {
+  ssr: false,
+});
 
 const Page = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -36,7 +41,8 @@ const Page = () => {
       </AnimatePresence>
 
       {!isLoading && (
-        <main className="main">
+        <main className="main relative">
+          <Bracket3D className="bracket-3d fixed inset-0 z-20 pointer-events-none w-screen h-screen [&_*]:pointer-events-none" />
           <Hero />
           <About />
         </main>
