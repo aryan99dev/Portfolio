@@ -1,6 +1,22 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    {
+      "package": "@chncaesar/opencode-plugin-memory",
+      "options": {
+        "maxSummaryChars": 2000
+      }
+    }
+  ],
   "mcp": {
+    "memory": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-memory"],
+      "environment": {
+        "MEMORY_FILE_PATH": "~/.agent-memory/portfolio-aryan-nextjs.jsonl"
+      },
+      "enabled": true
+    },
     "codebase-memory": {
       "type": "local",
       "command": ["codebase-memory-mcp"],
