@@ -2,6 +2,8 @@
 import { cn } from "@/lib/utils";
 import { HTMLAttributes, useEffect, useRef, useState } from "react";
 
+
+
 export const GRADIENT_ANGLES = {
   top: 0,
   right: 90,
@@ -27,7 +29,7 @@ export type ProgressiveBlurProps = {
 
 export function ProgressiveBlur({
   direction = "bottom",
-  blurLayers = 2,
+  blurLayers = 1,
   className,
   // Accepted for API compatibility; the layers have never been scaled by it,
   // so applying it now would change the rendered blur.

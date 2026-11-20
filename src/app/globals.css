@@ -127,7 +127,8 @@
     @apply bg-background text-foreground;
   }
   html {
-    scroll-behavior: smooth;
+    /* Lenis drives the scroll position itself; a CSS smooth scroll here fights it. */
+    scroll-behavior: auto;
   }
 }
 

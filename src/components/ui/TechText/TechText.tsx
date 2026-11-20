@@ -18,6 +18,7 @@ type Glyph = Shape & {
   index: number;
   fill: Art;
   dashes: Art;
+  blurFill?: Art;
   blur?: number;
 };
 type Line = { y: number; label: string };
@@ -76,6 +77,7 @@ type Settings = Required<Omit<TechTextProps, 'className' | 'style' | 'textClassN
 const LABEL_FONT = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const FALLOFF_STEPS = 8;
 const SPRING = 320;
+const BLUR_PX = 14;
 const INHERIT = /^(currentcolor|inherit)$/i;
 const INTRO_DELAY = 0.15;
 const KICK_DECAY = 0.62;
@@ -240,13 +242,32 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
       refreshFonts();
     };
 
-    const family = (s: Settings) => s.fontFamily || getComputedStyle(container).fontFamily || 'sans-serif';
+    let computedFamily: string | null = null;
+
+    const family = (s: Settings) => {
+      if (s.fontFamily) return s.fontFamily;
+      if (computedFamily === null) computedFamily = getComputedStyle(container).fontFamily || 'sans-serif';
+      return computedFamily;
+    };
     const fontFor = (s: Settings, size: number) => `${s.fontWeight} ${size}px ${family(s)}`;
 
+    let paletteCache: { key: string; ink: string; accent: string } | null = null;
+
     const palette = (s: Settings) => {
+      const key = `${s.color}|${s.accentColor}`;
+      if (paletteCache?.key === key) return paletteCache;
+      // getComputedStyle forces a style recalc, so resolve the ink colors once and
+      // re-resolve only when the theme or the color props change.
       const current = getComputedStyle(container).color || '#000000';
       const pick = (value: string) => (!value || INHERIT.test(String(value).trim()) ? current : value);
-      return { ink: pick(s.color), accent: pick(s.accentColor) };
+      paletteCache = { key, ink: pick(s.color), accent: pick(s.accentColor) };
+      return paletteCache;
+    };
+
+    const invalidatePalette = () => {
+      paletteCache = null;
+      computedFamily = null;
+      wakeRef.current();
     };
 
     const setFont = (target: CanvasRenderingContext2D, s: Settings, size: number) => {
@@ -286,6 +307,26 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
         c.fillText(glyph.char, glyph.x, view.baseline);
       }
       return { image, left, top };
+    };
+
+    // Canvas filters are re-applied (and the source re-blurred) on every draw, which
+    // is far too expensive to do per glyph per frame. Render the blurred version of
+    // each glyph once and cross-fade to it instead.
+    const blurredSprite = (art: Art): Art => {
+      const pad = Math.ceil(BLUR_PX * 3 * dpr);
+      const image = document.createElement('canvas');
+      image.width = art.image.width + pad * 2;
+      image.height = art.image.height + pad * 2;
+      const c = image.getContext('2d');
+      if (!c) return art;
+      c.filter = `blur(${BLUR_PX * dpr}px)`;
+      c.drawImage(art.image, pad, pad);
+      return { image, left: art.left - pad / dpr, top: art.top - pad / dpr };
+    };
+
+    const blurArt = (glyph: Glyph) => {
+      if (!glyph.blurFill) glyph.blurFill = blurredSprite(glyph.fill);
+      return glyph.blurFill;
     };
 
     const ensureLayout = (s: Settings, ink: string): Word => {
@@ -807,7 +848,7 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
         sizeDirty = false;
         width = Math.max(1, container.clientWidth);
         height = Math.max(1, container.clientHeight);
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const pixelWidth = Math.round(width * dpr);
         const pixelHeight = Math.round(height * dpr);
         if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
@@ -1009,7 +1050,7 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
           if (sp <= start) {
             charOpacity = 0;
             charY = 80;
-            charBlur = 14;
+            charBlur = BLUR_PX;
           } else if (sp >= end) {
             charOpacity = 1;
             charY = 0;
@@ -1018,25 +1059,36 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
             const p = (sp - start) / (end - start);
             charOpacity = p;
             charY = (1 - p) * 80;
-            charBlur = (1 - p) * 14;
+            charBlur = (1 - p) * BLUR_PX;
           }
         }
 
         if (charOpacity < 0.005) return;
 
-        if (charBlur > 0.1) ctx.filter = `blur(${charBlur}px)`;
-
         const effectiveAlpha = glyph.shown * charOpacity;
         if (glyph.outline < 0.999) {
-          ctx.globalAlpha = (1 - glyph.outline) * effectiveAlpha;
-          blit(ctx, glyph.fill, glyph.offset.x, glyph.offset.y + charY, 0, 0);
+          const weight = (1 - glyph.outline) * effectiveAlpha;
+          if (charBlur > 0.1) {
+            const defocus = Math.min(1, charBlur / BLUR_PX);
+            const sharp = 1 - defocus;
+            if (sharp > 0.004) {
+              ctx.globalAlpha = weight * sharp;
+              blit(ctx, glyph.fill, glyph.offset.x, glyph.offset.y + charY, 0, 0);
+            }
+            if (defocus > 0.004) {
+              ctx.globalAlpha = weight * defocus;
+              blit(ctx, blurArt(glyph), glyph.offset.x, glyph.offset.y + charY, 0, 0);
+            }
+          } else {
+            ctx.globalAlpha = weight;
+            blit(ctx, glyph.fill, glyph.offset.x, glyph.offset.y + charY, 0, 0);
+          }
         }
         if (glyph.outline > 0.001) {
           ctx.globalAlpha = glyph.outline * effectiveAlpha;
           blit(ctx, glyph.dashes, glyph.offset.x, glyph.offset.y + charY, 0, 0);
         }
 
-        if (charBlur > 0.1) ctx.filter = 'none';
         ctx.globalAlpha = 1;
       });
       if (presence > 0.001) drawReveal(s);
@@ -1061,6 +1113,8 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
     wakeRef.current = wake;
 
     const resize = () => {
+      paletteCache = null;
+      computedFamily = null;
       sizeDirty = true;
       wake();
     };
@@ -1137,7 +1191,7 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
       wake();
     });
     intersectionObserver.observe(container);
-    const themeObserver = new MutationObserver(wake);
+    const themeObserver = new MutationObserver(invalidatePalette);
     for (const node of [document.documentElement, document.body]) {
       if (node) themeObserver.observe(node, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
     }

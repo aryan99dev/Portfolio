@@ -65,14 +65,14 @@ const Hero = () => {
     <section
       id="hero"
       ref={heroRef}
-      className="hero hero-section min-h-screen flex items-center justify-center relative overflow-hidden"
+      className="hero hero-section min-h-svh flex items-center justify-center relative overflow-hidden"
     >
       {/* Image Ripple Background */}
       <div className="absolute inset-0 z-0"></div>
       <div className="hidden md:flex relative z-10">
         <TargetCursor spinDuration={2} hideDefaultCursor={isMediumScreen} />
       </div>
-      <div className="hero-content absolute text-center top-45  text-[8em] lg:text-[10em] md:text-[10em]">
+      <div className="hero-content absolute text-center top-32 md:top-45  text-[24vw] md:text-[11vw]">
         <Shuffle
           shuffleDirection="right"
           duration={0.35}
@@ -84,13 +84,13 @@ const Hero = () => {
           triggerOnce={false}
           triggerOnHover={true}
           style={{ fontFamily: "var(--font-syne), monospace" }}
-          className="Hero-title text-[#bcbcbc] tracking-wider inline-block"
+          className="Hero-title text-[#bcbcbc] tracking-wider inline-block whitespace-nowrap"
           respectReducedMotion={true}
           onShuffleComplete={undefined}
           colorFrom={undefined}
           colorTo={undefined}
         >
-          <span id="Hero-title" className="inline-block">
+          <span id="Hero-title" className="inline-block whitespace-nowrap">
             <span className="hover:text-transparent text-stroke scale-100  hover:scale-[120%] hover:rotate-[-5deg] cursor-target duration-150 ease-in-out inline-block transition-transform">
               A
             </span>
@@ -111,12 +111,12 @@ const Hero = () => {
           </span>
         </Shuffle>
         <div className="hero-description">
-        <p className=" text-white text-[10px] lg:text-xl scale-90 tracking-[15px] lg:tracking-[50px]  cursor-target hover:bg-[#bcbcbc] hover:text-[#1b1b1b] transition-all duration-300 ease-in-out px-2 py-1">
+        <p className=" text-white text-[10px] md:text-xl scale-90 tracking-[0.3em] md:tracking-[50px]  cursor-target hover:bg-[#bcbcbc] hover:text-[#1b1b1b] transition-all duration-300 ease-in-out px-2 py-1">
           FULL STACK DEVELOPER
         </p>
         </div>
       </div>
-      <div className="about-button absolute bottom-25 inset-x-0 mx-auto w-fit z-10">
+      <div className="about-button absolute bottom-24 md:bottom-25 inset-x-0 mx-auto w-fit z-10">
         <a
           href="#about"
           onClick={handleClick}
@@ -132,8 +132,8 @@ const Hero = () => {
           ABOUT ME
         </a>
       </div>
-      <div className="hero-quote absolute bottom-20 inset-x-0  z-10">
-      <p className="absolute text-center  left-1/2 transform -translate-x-1/2 text-[#6e6e6e] text-sm tracking-[1em] ">
+      <div className="hero-quote absolute bottom-6 md:bottom-14 inset-x-0 z-10 px-4 text-center">
+      <p className=" text-[#6e6e6e] text-[10px] md:text-sm tracking-[0.26em] md:tracking-[1em] ">
         STRIVE FOR PROGRESS , NOT PERFECTION.
       </p>
       </div>

@@ -25,14 +25,15 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
     [],
   );
 
+  const moveRef = useRef<{ x: (value: number) => void; y: (value: number) => void } | null>(
+    null,
+  );
+
   const moveCursor = useCallback((x: number, y: number) => {
-    if (!cursorRef.current) return;
-    gsap.to(cursorRef.current, {
-      x,
-      y,
-      duration: 0.1,
-      ease: "power3.out",
-    });
+    const quick = moveRef.current;
+    if (!quick) return;
+    quick.x(x);
+    quick.y(y);
   }, []);
 
   useEffect(() => {
@@ -47,6 +48,13 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
     cornersRef.current = cursor.querySelectorAll<HTMLDivElement>(
       ".target-cursor-corner",
     );
+
+    // quickTo keeps a single reusable tween per axis instead of building a new
+    // tween object for every mousemove event.
+    moveRef.current = {
+      x: gsap.quickTo(cursor, "x", { duration: 0.1, ease: "power3.out" }),
+      y: gsap.quickTo(cursor, "y", { duration: 0.1, ease: "power3.out" }),
+    };
 
     const parseRgb = (color: string) => {
       const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
@@ -66,8 +74,7 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
       return luminance > 0.55;
     };
 
-    const getEffectiveBg = (x: number, y: number) => {
-      const el = document.elementFromPoint(x, y);
+    const readBackground = (el: Element | null) => {
       if (!el) return "rgb(0, 0, 0)";
       let current: Element | null = el;
       while (current && current !== document.documentElement) {
@@ -77,23 +84,40 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
         }
         current = current.parentElement;
       }
-      return "rgba(0, 0, ,0 , 0)";
+      return "rgba(0, 0, 0, 0)";
+    };
+
+    let colorElement: Element | null = null;
+    let colorValue = "#ffffff";
+    let paintedColor = "";
+
+    const paintCursor = () => {
+      if (colorValue === paintedColor) return;
+      paintedColor = colorValue;
+      if (dotRef.current) dotRef.current.style.backgroundColor = colorValue;
+      if (cornersRef.current) {
+        Array.from(cornersRef.current).forEach((corner) => {
+          corner.style.borderColor = colorValue;
+        });
+      }
     };
 
     const updateCursorColor = (x: number, y: number) => {
       const navbarRoot = document.getElementById("navbar-root");
       if (navbarRoot) navbarRoot.style.pointerEvents = "none";
 
-      const bg = getEffectiveBg(x, y);
+      const el = document.elementFromPoint(x, y);
 
       if (navbarRoot) navbarRoot.style.pointerEvents = "";
-      const color = isLightColor(bg) ? "#000000" : "#ffffff";
-      if (dotRef.current) dotRef.current.style.backgroundColor = color;
-      if (cornersRef.current) {
-        Array.from(cornersRef.current).forEach((corner) => {
-          corner.style.borderColor = color;
-        });
+
+      // getComputedStyle walks the ancestor chain and forces a style recalculation,
+      // so only resolve the background again when the element under the pointer changes.
+      if (el !== colorElement) {
+        colorElement = el;
+        colorValue = isLightColor(readBackground(el)) ? "#000000" : "#ffffff";
       }
+
+      paintCursor();
     };
 
     let activeTarget: Element | null = null;
@@ -137,20 +161,39 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
 
     createSpinTimeline();
 
-    const moveHandler = (e: MouseEvent) => {
-      moveCursor(e.clientX, e.clientY);
-      updateCursorColor(e.clientX, e.clientY);
+    let lastX = window.innerWidth / 2;
+    let lastY = window.innerHeight / 2;
+    let pointerFrame = 0;
+    let scrollFrame = 0;
+
+    // mousemove can fire several times per refresh and scroll fires on every wheel
+    // tick, so coalesce all pointer work into a single rAF and hit-test at most once
+    // per frame instead of once per event.
+    const flushPointer = () => {
+      pointerFrame = 0;
+      moveCursor(lastX, lastY);
+      updateCursorColor(lastX, lastY);
     };
-    window.addEventListener("mousemove", moveHandler);
+
+    const queuePointer = (x: number, y: number) => {
+      lastX = x;
+      lastY = y;
+      if (!pointerFrame) pointerFrame = requestAnimationFrame(flushPointer);
+    };
+
+    const moveHandler = (e: MouseEvent) => {
+      queuePointer(e.clientX, e.clientY);
+    };
+    window.addEventListener("mousemove", moveHandler, { passive: true });
 
     const scrollHandler = () => {
       if (!cursorRef.current) return;
-
-      const mouseX = gsap.getProperty(cursorRef.current, "x") as number;
-      const mouseY = gsap.getProperty(cursorRef.current, "y") as number;
-
-      if (activeTarget) {
-        const elementUnderMouse = document.elementFromPoint(mouseX, mouseY);
+      queuePointer(lastX, lastY);
+      if (!activeTarget || scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        if (!activeTarget) return;
+        const elementUnderMouse = document.elementFromPoint(lastX, lastY);
         const isStillOverTarget =
           elementUnderMouse &&
           (elementUnderMouse === activeTarget ||
@@ -161,9 +204,7 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
             currentLeaveHandler();
           }
         }
-      }
-
-      updateCursorColor(mouseX, mouseY);
+      });
     };
 
     window.addEventListener("scroll", scrollHandler, { passive: true });
@@ -171,7 +212,6 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
     //---------------------------------------------------------------
     // This code for onclick animation
 
-    window.addEventListener("mousemove", moveHandler);
     const mouseDownHandler = (): void => {
       if (!dotRef.current) return;
       gsap.to(dotRef.current, { scale: 0.7, duration: 0.3 });
@@ -372,12 +412,36 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
       target.addEventListener("mouseleave", leaveHandler);
     };
 
-    window.addEventListener("mouseover", enterHandler, { passive: true });
+    // Scrolling slides elements under a stationary pointer, so mouseover can fire
+    // in bursts. Only react to the last one per frame.
+    let hoverFrame = 0;
+    let pendingHover: MouseEvent | null = null;
+    const hoverHandler = (e: MouseEvent) => {
+      pendingHover = e;
+      if (hoverFrame) return;
+      hoverFrame = requestAnimationFrame(() => {
+        hoverFrame = 0;
+        const event = pendingHover;
+        pendingHover = null;
+        if (event) enterHandler(event);
+      });
+    };
+
+    window.addEventListener("mouseover", hoverHandler, { passive: true });
 
     return () => {
       window.removeEventListener("mousemove", moveHandler);
-      window.removeEventListener("mouseover", enterHandler);
+      window.removeEventListener("mouseover", hoverHandler);
       window.removeEventListener("scroll", scrollHandler);
+      window.removeEventListener("mousedown", mouseDownHandler);
+      window.removeEventListener("mouseup", mouseUpHandler);
+
+      if (pointerFrame) cancelAnimationFrame(pointerFrame);
+      if (scrollFrame) cancelAnimationFrame(scrollFrame);
+      if (hoverFrame) cancelAnimationFrame(hoverFrame);
+      pendingHover = null;
+      if (resumeTimeout) clearTimeout(resumeTimeout);
+      moveRef.current = null;
 
       if (activeTarget) {
         cleanupTarget(activeTarget);
