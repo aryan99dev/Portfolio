@@ -1,11 +1,12 @@
 {
     "schema_version": 2,
-    "commit": "0c7b04e8a2b2e17008639f379ca4ced3463c2ffc",
-    "indexed_at": "2026-11-20T19:27:18Z",
+    "commit": "5bdb7d1332164418b526fab0f2a2233252e353dd",
+    "indexed_at": "2026-11-20T19:29:37Z",
     "project": "C-Projects-portfolio-aryan-nextjs",
     "nodes": 460,
     "edges": 826,
     "original_size": 4587520,
-    "compressed_size": 722584,
-    "compression_level": 3
+    "compressed_size": 722574,
+    "compression_level": 3,
+    "reconcile_basis": "git-clean-head"
 }

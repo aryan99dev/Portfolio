@@ -35,8 +35,15 @@ type Word = {
 };
 type Kick = { index: number; at: number; velocity: number };
 
+export interface TechTextTransform {
+  scale?: number;
+  x?: number;
+  y?: number;
+}
+
 export interface TechTextRef {
   setProgress: (progress: number) => void;
+  setTransform: (transform: TechTextTransform) => void;
 }
 
 export interface TechTextProps {
@@ -145,11 +152,21 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
   const textTargetRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<Settings | null>(null);
   const wakeRef = useRef<() => void>(() => { });
+  const syncTargetRef = useRef<() => void>(() => { });
   const scrollProgressRef = useRef<number>(progress !== undefined ? progress : -1);
+  const wordTransformRef = useRef<{ scale: number; x: number; y: number }>({ scale: 1, x: 0, y: 0 });
 
   useImperativeHandle(ref, () => ({
     setProgress: (p: number) => {
       scrollProgressRef.current = Math.min(1, Math.max(0, p));
+      wakeRef.current();
+    },
+    setTransform: ({ scale, x, y }: TechTextTransform) => {
+      const cur = wordTransformRef.current;
+      if (scale !== undefined) cur.scale = Math.max(0.05, scale);
+      if (x !== undefined) cur.x = x;
+      if (y !== undefined) cur.y = y;
+      syncTargetRef.current();
       wakeRef.current();
     }
   }));
@@ -329,6 +346,22 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
       return glyph.blurFill;
     };
 
+    const syncTarget = () => {
+      const el = textTargetRef.current;
+      if (!el || !word) return;
+      const pad = 8;
+      const { scale, x: tx, y: ty } = wordTransformRef.current;
+      const x = (word.left - pad - width / 2) * scale + width / 2 + tx;
+      const y = (word.top - pad - height / 2) * scale + height / 2 + ty;
+      const w = (word.right - word.left + pad * 2) * scale;
+      const h = (word.bottom - word.top + pad * 2) * scale;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.width = `${w}px`;
+      el.style.height = `${h}px`;
+    };
+    syncTargetRef.current = syncTarget;
+
     const ensureLayout = (s: Settings, ink: string): Word => {
       const key = [
         s.text,
@@ -402,18 +435,7 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
         ].filter(band => band.y1 - band.y0 > 0.5)
       };
       word = next;
-
-      if (textTargetRef.current) {
-        const pad = 8;
-        const x = Math.max(0, next.left - pad);
-        const y = Math.max(0, next.top - pad);
-        const w = next.right - next.left + pad * 2;
-        const h = next.bottom - next.top + pad * 2;
-        textTargetRef.current.style.left = `${x}px`;
-        textTargetRef.current.style.top = `${y}px`;
-        textTargetRef.current.style.width = `${w}px`;
-        textTargetRef.current.style.height = `${h}px`;
-      }
+      syncTarget();
 
       const chars = textSplitter(s.text);
       const previous = glyphs;
@@ -606,6 +628,13 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
       ctx.globalAlpha = 1;
     };
 
+    const applyWordTransform = (target: CanvasRenderingContext2D, unit: number) => {
+      const { scale, x: tx, y: ty } = wordTransformRef.current;
+      const ox = (width / 2) * (1 - scale) + tx;
+      const oy = (height / 2) * (1 - scale) + ty;
+      target.setTransform(unit * scale, 0, 0, unit * scale, ox * dpr, oy * dpr);
+    };
+
     const drawFrame = (s: Settings, accent: string) => {
       const glyph = glyphs[frame.index];
       if (!glyph || frame.alpha < 0.01) return;
@@ -614,7 +643,7 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
       const y1 = crisp(frame.y1);
       const x2 = crisp(frame.x2);
       const y2 = crisp(frame.y2);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      applyWordTransform(ctx, dpr);
       ctx.fillStyle = accent;
       ctx.strokeStyle = accent;
       ctx.lineWidth = 1;
@@ -675,7 +704,7 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
       const x1 = Math.round(view.left - pad);
       const x2 = Math.round(view.right + pad);
       const room = width - x2 > x1;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      applyWordTransform(ctx, dpr);
       ctx.strokeStyle = accent;
       ctx.fillStyle = accent;
       ctx.lineWidth = 1;
@@ -701,7 +730,7 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
         }
       });
       ctx.textAlign = 'left';
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      applyWordTransform(ctx, 1);
       ctx.globalAlpha = 1;
     };
 
@@ -987,6 +1016,7 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      applyWordTransform(ctx, 1);
 
       const sp = scrollProgressRef.current;
       const num = glyphs.length;
@@ -1123,8 +1153,11 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
       const rect = container.getBoundingClientRect();
       const scaleX = rect.width ? container.clientWidth / rect.width : 1;
       const scaleY = rect.height ? container.clientHeight / rect.height : 1;
-      pointer.x = (e.clientX - rect.left) * scaleX;
-      pointer.y = (e.clientY - rect.top) * scaleY;
+      const sx = (e.clientX - rect.left) * scaleX;
+      const sy = (e.clientY - rect.top) * scaleY;
+      const { scale, x: tx, y: ty } = wordTransformRef.current;
+      pointer.x = (sx - width / 2 - tx) / scale + width / 2;
+      pointer.y = (sy - height / 2 - ty) / scale + height / 2;
     };
     const onMove = (e: PointerEvent) => {
       locate(e);
@@ -1169,8 +1202,10 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
         !reducedMotion &&
         performance.now() - press.time < 450
       ) {
-        const rect = container.getBoundingClientRect();
-        if (Math.hypot(e.clientX - rect.left - press.x, e.clientY - rect.top - press.y) < 6) kick(press.index);
+        locate(e);
+        if (Math.hypot(pointer.x - press.x, pointer.y - press.y) * wordTransformRef.current.scale < 6) {
+          kick(press.index);
+        }
       }
       press.index = -1;
       wake();
@@ -1205,6 +1240,7 @@ const TechText = forwardRef<TechTextRef, TechTextProps>(function TechText(
       alive = false;
       cancelAnimationFrame(raf);
       wakeRef.current = () => { };
+      syncTargetRef.current = () => { };
       resizeObserver.disconnect();
       window.removeEventListener('resize', resize);
       intersectionObserver.disconnect();

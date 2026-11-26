@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import { motion } from "framer-motion";
+import { useLenis } from "lenis/react";
 
 const DURATION = 0.25;
 const STAGGER = 0.025;
@@ -16,18 +17,22 @@ export const FlipLink = ({
   className?: string;
   style?: React.CSSProperties;
 }) => {
+  const lenis = useLenis();
+
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     // Handle smooth scrolling for anchor links
     if (href.startsWith('#')) {
       e.preventDefault();
       const targetId = href.substring(1);
       const targetElement = document.getElementById(targetId);
-      
-      if (targetElement) {
-        targetElement.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
+
+      if (!targetElement) return;
+
+      if (lenis) {
+        // Let Lenis drive the scroll so it matches the rest of the page.
+        lenis.scrollTo(targetElement, { duration: 1.2, offset: 0 });
+      } else {
+        targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
   };
