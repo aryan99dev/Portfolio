@@ -130,8 +130,16 @@ const About = () => {
           // Scroll hint fades out as the section starts moving
           pinTl.to(".scroll-hint", { opacity: 0, y: 12, duration: 0.4, ease: "none" }, 0);
 
+          // Reveal bio right below About-Me once it settles in the top-left
+          pinTl.fromTo(
+            ".about-bio",
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" },
+            1
+          );
+
           // Keeps it stuck and visible at top-left for the remainder of the section
-          pinTl.to({}, { duration: 3 });
+          pinTl.to({}, { duration: 2.6 });
         }
       );
 
@@ -166,27 +174,29 @@ const About = () => {
             aria-label="KEEP SCROLLING"
             className="scroll-hint-text inline-flex font-semibold text-2xl tracking-[0.8em] md:text-xs [perspective:600px] [transform-style:preserve-3d]"
           >
-            {"KEEP SCROLLING".split("").map((char, index) => (
+            <span className="text-[0.5vh]">■</span>
+            {"  KEEP SCROLLING  ".split("").map((char, index) => (
               <span
-                key={index}
-                aria-hidden="true"
-                className="scroll-hint-char inline-block will-change-transform [transform-style:preserve-3d]"
+              key={index}
+              aria-hidden="true"
+              className="scroll-hint-char inline-block will-change-transform [transform-style:preserve-3d]"
               >
                 {char === " " ? "\u00A0" : char}
               </span>
             ))}
+          <span className="text-[0.5vh] ">■</span>
           </span>
-          {/* <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.5}
-            strokeLinecap="square"
-            className="h-4 w-4 animate-bounce [animation-duration:2.2s]"
-          >
-            <path d="M5 9l7 7 7-7" />
-          </svg> */}
+        </div>
+
+        <div className="about-bio absolute left-[1vw] top-[23vh] z-30 text-[rgb(26,26,26)] opacity-0 md:left-[2.5vw] md:top-[15vh]">
+          <h1>A little about me.</h1>
+          <p>
+            I'm passionate about building for the web and exploring what technology can make possible. My interests lie in full-stack development, modern UI design, and creating digital products that solve real problems.
+
+I believe good development goes beyond writing code. It's about understanding the problem, paying attention to the details, and creating experiences that feel simple and intuitive.
+
+Always learning. Always building. Always curious.
+          </p>
         </div>
       </div>
     </section>
