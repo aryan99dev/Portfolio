@@ -20,7 +20,7 @@ export const LoadingScreen = () => {
           pattern="orbit"
           grid={3}
           shape="round"
-          color="#bcbcbc" 
+          color="#bcbcbc"
           cellSize={8}
           gap={4}
           fontSize={28}

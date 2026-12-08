@@ -1,0 +1,15 @@
+export const PORTFOLIO_PALETTE = {
+  darkDeep: "#0b0a09",
+  dark: "#141210",
+  darkElevated: "#211d1a",
+  light: "#f4efe6",
+  lightMuted: "#e5ddd0",
+  inkLight: "#f4efe6",
+  inkLightMuted: "#c9c0b2",
+  inkLightSubtle: "#8a8175",
+  inkDark: "#171513",
+  inkDarkMuted: "#5e574e",
+  accent: "#ff4d2e",
+  accentHover: "#ff664a",
+  accentWarm: "#ffb26b",
+} as const;

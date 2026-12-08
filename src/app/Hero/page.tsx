@@ -33,7 +33,7 @@ const Hero = () => {
 
       try {
         CustomEase.create("heroScaleEase", "0.85, 0.02, 1.00, 1.18");
-      } catch {}
+      } catch { }
 
       const heroTl = gsap.timeline({
         scrollTrigger: {
@@ -47,15 +47,15 @@ const Hero = () => {
       heroTl.to(".Hero-title", {
         y: "-100vh",
         ease: "heroScaleEase",
-      }).to(".hero-description",{
-           y: "-100vh",
-           ease: "heroScaleEase",
-      }, "<0.05").to(".about-button",{
-           y: "-100vh",
-           ease: "heroScaleEase",
-      }, "<0.05").to(".hero-quote",{
-           y: "-100vh",
-           ease: "heroScaleEase",
+      }).to(".hero-description", {
+        y: "-100vh",
+        ease: "heroScaleEase",
+      }, "<0.05").to(".about-button", {
+        y: "-100vh",
+        ease: "heroScaleEase",
+      }, "<0.05").to(".hero-quote", {
+        y: "-100vh",
+        ease: "heroScaleEase",
       }, "<0.05")
     },
     { scope: heroRef }
@@ -111,9 +111,9 @@ const Hero = () => {
           </span>
         </Shuffle>
         <div className="hero-description">
-        <p className=" text-white text-[10px] md:text-xl scale-90 tracking-[0.3em] md:tracking-[50px]  cursor-target hover:bg-[#bcbcbc] hover:text-[#1b1b1b] transition-all duration-300 ease-in-out px-2 py-1">
-          FULL STACK DEVELOPER
-        </p>
+          <p className=" text-white text-[10px] md:text-xl scale-90 tracking-[0.3em] md:tracking-[50px]  cursor-target hover:bg-[#bcbcbc] hover:text-[#1b1b1b] transition-all duration-300 ease-in-out px-2 py-1">
+            FULL STACK DEVELOPER
+          </p>
         </div>
       </div>
       <div className="about-button absolute bottom-24 md:bottom-25 inset-x-0 mx-auto w-fit z-10">
@@ -123,19 +123,18 @@ const Hero = () => {
           className={`block px-5 py-3 rounded-2xl tracking-widest text-xl font-medium
             transition-all duration-300 hover:border-transparent border-3 border-dashed border-[#bcbcbc] outline-3 hover:outline-[#bcbcbc] outline-transparent 
             text-white hover:text-black hover:scale-105
-            ${
-              isClicked
-                ? "bg-transparent hover:bg-[#8a8a8a] duration-300 outline-offset-[0px] scale-90"
-                : "bg-transparent hover:bg-[#bcbcbc] duration-300 outline-offset-[0px] hover:outline-offset-[5px] scale-100"
+            ${isClicked
+              ? "bg-transparent hover:bg-[#8a8a8a] duration-300 outline-offset-[0px] scale-90"
+              : "bg-transparent hover:bg-[#bcbcbc] duration-300 outline-offset-[0px] hover:outline-offset-[5px] scale-100"
             } cursor-target`}
         >
           ABOUT ME
         </a>
       </div>
       <div className="hero-quote absolute bottom-6 md:bottom-14 inset-x-0 z-10 px-4 text-center">
-      <p className=" text-[#6e6e6e] text-[10px] md:text-sm tracking-[0.26em] md:tracking-[1em] ">
-        STRIVE FOR PROGRESS , NOT PERFECTION.
-      </p>
+        <p className=" text-[#6e6e6e] text-[10px] md:text-sm tracking-[0.26em] md:tracking-[1em] ">
+          STRIVE FOR PROGRESS , NOT PERFECTION.
+        </p>
       </div>
     </section>
   );

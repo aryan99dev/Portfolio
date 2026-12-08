@@ -57,12 +57,13 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
     };
 
     const parseRgb = (color: string) => {
-      const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
       if (!match) return null;
       return {
         r: parseInt(match[1], 10),
         g: parseInt(match[2], 10),
         b: parseInt(match[3], 10),
+        a: match[4] !== undefined ? parseFloat(match[4]) : 1,
       };
     };
 
@@ -79,8 +80,12 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
       let current: Element | null = el;
       while (current && current !== document.documentElement) {
         const bg = getComputedStyle(current).backgroundColor;
-        if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
-          return bg;
+        const parsed = bg ? parseRgb(bg) : null;
+        if (parsed && parsed.a >= 0.5) {
+          const rect = current.getBoundingClientRect();
+          if (rect.width >= 16 && rect.height >= 16) {
+            return bg;
+          }
         }
         current = current.parentElement;
       }

@@ -71,7 +71,7 @@ function BracketScene({
     try {
       CustomEase.create("bracketEnterEase", "0.00, 0.77, 0.60, 1.01");
       CustomEase.create("bracketExitEase", "0.95, 0.01, 1.00, 0.17");
-    } catch {}
+    } catch { }
 
     const wakeUp = () => {
       if (leftGroup.current) leftGroup.current.visible = true;
